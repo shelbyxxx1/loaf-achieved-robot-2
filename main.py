@@ -1,3 +1,10 @@
+"""Loaf Achieved: a flour-dusted kitchen robot hoists its first sourdough.
+
+Pure standard-library renderer: signed-distance shapes (ellipses, rounded
+rectangles, capsules, polygons) blended with smoothstep anti-aliasing over a
+float RGB buffer, written out as a 1024x1024 PNG by a hand-rolled encoder.
+Deterministic (fixed seeds), no network, no fonts, no PIL.
+"""
 import math
 import os
 import random
@@ -219,6 +226,16 @@ def background():
     for gx in range(60, W, 150):
         capsule(gx, 850, gx + 90, 850, 3, C("#9c6a3c"), 0.45)
         capsule(gx + 30, 930, gx + 120, 930, 3, C("#9c6a3c"), 0.35)
+    # cabinet doors + knobs on the counter front, towel on a rail
+    for cx in (150, 400, 650, 900):
+        rrect(cx, 918, 104, 76, 14, C("#96622f"), 0.55)
+        rrect(cx, 918, 92, 64, 10, C("#a06a36"), 0.55)
+        ellipse(cx + 72, 918, 9, 9, C("#e8c98a"))
+    capsule(736, 838, 856, 838, 6, C("#7a4a26"))
+    poly([(748, 838), (844, 838), (836, 952), (756, 952)],
+         grad_y(838, 952, "#fdf6e3", "#ecd9b4"))
+    capsule(754, 912, 838, 912, 6, C("#c96f4a"))
+    capsule(756, 932, 836, 932, 6, C("#7fa3a0"))
 
 
 def flour_motes(rng):
@@ -232,10 +249,12 @@ def flour_motes(rng):
 def sack_and_spill():
     # tipped flour sack, left of the robot
     soft_blob(190, 806, 150, 26, C("#7a4a26"), 0.35)
-    rrect(178, 742, 86, 62, 30, grad_y(680, 806, "#d9bd93", "#b89468"), rot=-0.32)
-    rrect(178, 742, 86, 62, 30, C("#8a6a42"), alpha=0.0, rot=-0.32)
-    ellipse(252, 706, 40, 30, C("#a37f52"), rot=-0.32)
-    ellipse(256, 704, 31, 21, C("#ffffff"), rot=-0.32)
+    rrect(172, 738, 80, 68, 26, grad_y(672, 806, "#d9bd93", "#b89468"), rot=-0.18)
+    poly([(214, 686), (286, 716), (262, 756), (206, 726)], C("#c8a878"))
+    ellipse(258, 722, 30, 21, C("#a37f52"), rot=0.5)
+    ellipse(260, 720, 22, 14, C("#ffffff"), rot=0.5)
+    capsule(272, 738, 296, 786, 10, C("#ffffff"), 0.85)
+    capsule(104, 700, 240, 692, 5, C("#a37f52"), 0.7)
     # wheat motif on the sack
     capsule(150, 772, 168, 716, 4, C("#9a743f"))
     for i in range(4):
@@ -269,7 +288,7 @@ def robot():
     ellipse(420, 798, 30, 9, C("#e08a5f"), 0.8)
     ellipse(584, 798, 30, 9, C("#e08a5f"), 0.8)
     # arms first (behind body at the shoulder, hands up to the board)
-    for sx, ex, ey, hx, hy in ((386, 292, 486, 338, 292), (638, 736, 472, 692, 330)):
+    for sx, ex, ey, hx, hy in ((386, 292, 486, 338, 268), (638, 736, 472, 692, 306)):
         capsule(sx, 606, ex, ey, 30, ink)
         capsule(ex, ey, hx, hy, 27, ink)
         capsule(sx, 606, ex, ey, 23, C("#5da39a"))
@@ -289,17 +308,14 @@ def robot():
          grad_y(548, 786, "#fffdf6", "#f0e4cc"))
     capsule(452, 548, 430, 586, 9, C("#e8d9ba"))
     capsule(572, 548, 594, 586, 9, C("#e8d9ba"))
-    capsule(418, 640, 606, 640, 8, C("#e8d9ba"))
-    ellipse(622, 648, 20, 13, C("#e8d9ba"), rot=0.5)
-    ellipse(648, 664, 18, 11, C("#e8d9ba"), rot=-0.4)
+    capsule(418, 656, 606, 656, 8, C("#e8d9ba"))
+    ellipse(622, 664, 20, 13, C("#e8d9ba"), rot=0.5)
+    ellipse(648, 680, 18, 11, C("#e8d9ba"), rot=-0.4)
     rrect(512, 724, 52, 40, 12, C("#f4ead2"))
     capsule(464, 700, 560, 700, 5, C("#dcc9a2"))
-    # chest gauge peeking above the apron bib
-    ellipse(512, 566, 26, 26, C("#fff3d0"))
-    ellipse(512, 566, 26, 26, C("#000000"), alpha=0.0)
-    arc(512, 566, 26, 26, 0, 6.283, 4, C("#b07a45"))
-    capsule(512, 566, 528, 550, 5, C("#c94f3d"))
-    ellipse(512, 566, 6, 6, C("#4a3423"))
+    # apron neck strap
+    capsule(470, 552, 512, 524, 8, C("#e8d9ba"))
+    capsule(554, 552, 512, 524, 8, C("#e8d9ba"))
     # flour dusting on apron + a white handprint
     rng = random.Random(7)
     for _ in range(26):
@@ -310,6 +326,15 @@ def robot():
     ellipse(470, 668, 17, 21, C("#ffffff"), 0.95)
     for dx, dy in ((-20, -24), (-7, -30), (7, -30), (20, -22)):
         capsule(470 + dx * 0.5, 656, 470 + dx, 668 + dy, 6, C("#ffffff"), 0.95)
+    # chest gauge on the apron bib, over the flour
+    ellipse(512, 620, 25, 25, C("#fff3d0"))
+    arc(512, 620, 25, 25, 0, 6.283, 4, C("#b07a45"))
+    capsule(512, 620, 528, 605, 5, C("#c94f3d"))
+    ellipse(512, 620, 6, 6, C("#4a3423"))
+    # rivets down the teal sides
+    for ry in (580, 650, 720):
+        ellipse(382, ry, 7, 7, C("#3f7a73"))
+        ellipse(642, ry, 7, 7, C("#3f7a73"))
     # ear dials
     for ex in (322, 702):
         ellipse(ex, 448, 34, 42, ink)
@@ -320,11 +345,11 @@ def robot():
     rrect(512, 434, 192, 158, 92, ink)
     rrect(512, 430, 184, 151, 88, grad_y(282, 584, "#fdf3dd", "#ecd9b4"))
     soft_blob(420, 350, 110, 70, C("#ffffff"), 0.55)
-    # antenna with glowing tip
-    capsule(512, 292, 548, 232, 9, C("#3f7a73"))
-    soft_blob(554, 224, 44, 44, C("#ffd97a"), 0.65)
-    ellipse(554, 224, 19, 19, C("#ffb84d"))
-    ellipse(547, 217, 7, 7, C("#fff3d0"))
+    # antenna bent sideways under the board, glowing tip peeking out
+    capsule(392, 348, 330, 316, 9, C("#3f7a73"))
+    soft_blob(322, 312, 40, 40, C("#ffd97a"), 0.6)
+    ellipse(322, 312, 17, 17, C("#ffb84d"))
+    ellipse(315, 305, 6, 6, C("#fff3d0"))
     # face screen
     rrect(512, 444, 154, 120, 66, C("#2c3e46"))
     rrect(512, 440, 148, 115, 62, grad_y(330, 556, "#3d5a63", "#24343c"))
@@ -350,22 +375,16 @@ def robot():
     ellipse(512, 508, 40, 30, C("#5e2a22"))
     poly([(474, 492), (550, 492), (512, 486)], C("#3d5a63"))
     ellipse(512, 524, 26, 15, C("#ff8f7d"))
-    rrect(498, 498, 11, 13, 4, C("#ffffff"))
+    rrect(500, 497, 8, 10, 3, C("#ffffff"))
     arc(512, 500, 44, 34, math.pi * 0.08, math.pi * 0.92, 6, C("#ffe9b0"))
     # flour on the face and head: cap, cheek smudge, nose dab
     soft_blob(420, 322, 105, 44, C("#ffffff"), 0.9)
     ellipse(388, 338, 46, 30, C("#ffffff"), 0.9, rot=-0.4)
     soft_blob(640, 356, 62, 40, C("#ffffff"), 0.75)
-    soft_blob(626, 500, 44, 30, C("#ffffff"), 0.65)
+    soft_blob(632, 506, 34, 22, C("#ffffff"), 0.5)
     ellipse(516, 472, 13, 9, C("#ffffff"), 0.95)
     soft_blob(392, 452, 30, 46, C("#ffffff"), 0.55)
-    # hands gripping the board underside (drawn over arms)
-    for hx, hy in ((338, 292), (692, 330)):
-        ellipse(hx, hy, 34, 30, ink)
-        ellipse(hx, hy, 28, 24, C("#7fc4bb"))
-        for dx in (-18, 0, 18):
-            capsule(hx + dx, hy - 6, hx + dx, hy - 30, 9, C("#5da39a"))
-        soft_blob(hx, hy - 4, 26, 16, C("#ffffff"), 0.7)
+    # hands are drawn later, gripping the board's front edge
 
 
 def board_and_loaf():
@@ -383,24 +402,24 @@ def board_and_loaf():
     crust_dark = C("#7c421c")
     # loaf silhouette: tall proud left dome, sagging right droop.
     # dark rim first, slightly larger and lower
-    ellipse(500, 176, 302, 122, crust_dark, rot=tilt)
-    ellipse(788, 244, 104, 92, crust_dark, rot=0.35)
-    ellipse(852, 316, 46, 58, crust_dark, rot=0.25)
+    ellipse(512, 168, 272, 116, crust_dark, rot=tilt)
+    ellipse(772, 238, 98, 88, crust_dark, rot=0.35)
+    ellipse(836, 310, 44, 56, crust_dark, rot=0.25)
     # golden body: union of overlapping ellipses sharing one gradient
-    ellipse(430, 158, 215, 118, crust, rot=tilt)
-    ellipse(590, 168, 215, 112, crust, rot=tilt)
-    ellipse(700, 196, 150, 100, crust, rot=0.22)
-    ellipse(788, 240, 98, 88, crust, rot=0.35)     # the sag over the edge
-    ellipse(850, 310, 42, 54, crust, rot=0.25)     # melting drip
-    ellipse(862, 372, 20, 26, crust)               # crumb about to fall
+    ellipse(442, 150, 192, 112, crust, rot=tilt)
+    ellipse(596, 160, 192, 106, crust, rot=tilt)
+    ellipse(694, 190, 138, 96, crust, rot=0.22)
+    ellipse(772, 234, 92, 84, crust, rot=0.35)     # the sag over the edge
+    ellipse(834, 304, 40, 52, crust, rot=0.25)     # melting drip
+    ellipse(846, 366, 19, 25, crust)               # crumb about to fall
     # warm highlight on the dome
     soft_blob(420, 96, 170, 58, C("#ffd98f"), 0.65, rot=tilt)
     soft_blob(640, 128, 120, 44, C("#ffcf7d"), 0.45, rot=tilt)
     # scored slashes opening pale
-    for cx, cy, ln in ((360, 112, 78), (492, 92, 92), (624, 108, 80)):
-        arc(cx, cy + 26, ln, 30, math.pi * 1.12, math.pi * 1.88, 13,
+    for cx, cy, ln in ((372, 104, 66), (500, 86, 78), (626, 102, 68)):
+        arc(cx, cy + 24, ln, 27, math.pi * 1.14, math.pi * 1.86, 10,
             C("#f7e3ba"))
-        arc(cx, cy + 26, ln, 30, math.pi * 1.12, math.pi * 1.88, 6,
+        arc(cx, cy + 24, ln, 27, math.pi * 1.14, math.pi * 1.86, 5,
             C("#fff6da"))
     # flour dusting on top of the loaf
     rng = random.Random(11)
@@ -416,6 +435,15 @@ def board_and_loaf():
     # tremble arcs near the sinking end
     arc(884, 262, 40, 40, -0.7, 0.7, 5, C("#b07a45"), 0.75)
     arc(912, 262, 58, 58, -0.6, 0.6, 5, C("#b07a45"), 0.5)
+    # hands gripping the front edge of the board, over loaf and board
+    for hx, hy in ((338, 262), (692, 300)):
+        ellipse(hx, hy, 35, 31, C("#4a3423"))
+        ellipse(hx, hy, 29, 25, C("#7fc4bb"))
+        for dx in (-19, 0, 19):
+            capsule(hx + dx, hy + 8, hx + dx, hy - 26, 10, C("#5da39a"))
+            ellipse(hx + dx, hy - 28, 10, 10, C("#8fd0c6"))
+        soft_blob(hx, hy - 2, 27, 17, C("#ffffff"), 0.75)
+    # (antenna tip was drawn with the robot, left of the head)
 
 
 def vignette():
@@ -464,7 +492,13 @@ def main():
     vignette()
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
-    size = write_png(os.path.join(out_dir, "entry.png"))
+    path = os.path.join(out_dir, "entry.png")
+    size = write_png(path)
+    with open(path, "rb") as f:
+        head = f.read(24)
+    assert head[:8] == b"\x89PNG\r\n\x1a\n", "not a PNG"
+    assert struct.unpack(">II", head[16:24]) == (1024, 1024), "wrong size"
+    assert size <= 1048576, "over 1 MiB"
     print("entry.png", size, "bytes")
 
 
